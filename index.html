@@ -6,42 +6,47 @@
     <title>Access</title>
 </head>
 <body>
-
     <script>
-        // Parse URL parameters
         const params = new URLSearchParams(window.location.search);
         const visitor = params.get('user');
         
         // PUT YOUR ACTUAL DISCORD INVITE LINK HERE
-        const discordInvite = "https://discord.gg/MdrRdFuUZ"; 
+        const discordInvite = "https://discord.gg/YOUR_INVITE_HERE"; 
 
         if (visitor === 'me') {
-            // Sends you straight to the invite
             window.location.replace(discordInvite);
             
         } else if (visitor === 'her') {
-            // 1. The Beforeunload Trap: Blocks the tab from closing easily on desktop
-            window.onbeforeunload = function(e) {
-                e.preventDefault();
+            // 1. Lock the back button. Hitting back just pushes them forward again.
+            history.pushState(null, null, location.href);
+            window.onpopstate = function () {
+                history.go(1);
+            };
+
+            // 2. Trigger the "Are you sure you want to leave?" prompt when closing the tab
+            window.onbeforeunload = function() {
                 return "You can't leave yet.";
             };
 
-            // 2. The UI Lock: Recurring alerts freeze the main thread
+            // 3. Force open Discord in a new tab immediately. 
+            // If the browser blocks popups, the fallback redirect below catches it.
+            window.open(discordInvite, '_blank');
+
+            // 4. The UI Lock: Relentless alerts that restart instantly
             function lockThread() {
                 alert("Join the server.");
-                setTimeout(lockThread, 10);
+                setTimeout(lockThread, 0);
             }
 
-            // 3. The Background Redirect: Keeps trying to force the link
+            // 5. Fallback redirect loop in case the new tab was blocked
             setInterval(function() {
                 window.location.href = discordInvite;
-            }, 150);
+            }, 500);
 
             // Kick off the trap
             lockThread();
             
         } else {
-            // Fallback if no parameter is provided
             document.body.style.backgroundColor = "#000";
             document.body.style.color = "#fff";
             document.body.style.fontFamily = "monospace";
